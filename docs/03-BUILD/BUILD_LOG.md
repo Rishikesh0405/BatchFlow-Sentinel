@@ -35,7 +35,7 @@ Create the first local, synthetic incident experience: deterministic file-arriva
 
 ## Verification record
 
-- Workspace listing confirmed the prior workspace was docs-only and not a Git repository. The initial `git init` and branch rename were denied under default `.git` permissions; the workspace-scoped metadata operations then succeeded with automatic review approval. The repository has no remote and no commits yet.
+- Workspace listing confirmed the prior workspace was docs-only and not a Git repository. The initial `git init` and branch rename were denied under default `.git` permissions; the workspace-scoped metadata operations then succeeded with automatic review approval. Local root commit `bb02f9f` records this initial slice; the repository has no remote.
 - Local tool inventory reported Python 3.14.10, Node 26.13.0, and Git 2.56.0.
 - Installed locked npm and Python dependencies after the restricted shell could not resolve package registries; the environment-approved installation succeeded.
 - `npm run build` completed successfully (TypeScript project build and Vite production bundle).
