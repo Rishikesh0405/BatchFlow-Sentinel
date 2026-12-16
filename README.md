@@ -4,14 +4,16 @@
 
 BatchFlow Sentinel is a synthetic, evidence-first demo for investigating file-driven business batch incidents. The initial slice detects when a configured inbound settlement file has missed its expected arrival deadline, shows the available evidence and downstream wait state, and clearly states that the root cause is unknown.
 
-> **Demo boundary:** all company names, files, timestamps, and events are fictional. This local prototype has no production connectors, database, authentication, AI provider, or recovery executor. It is not a compliance product.
+> **Demo boundary:** all company names, files, timestamps, and events are fictional. This local prototype has no production connectors, database, authentication, or recovery executor. It is not a compliance product.
 
 ## Current functionality
 
 - Deterministic file-arrival deadline, duplicate, and empty-file checks over one curated synthetic incident.
-- Read-only FastAPI endpoints for incident list and detail.
+- FastAPI endpoints for incident list/detail, optional AI investigation, and an in-memory approval simulation.
 - React incident dashboard with timeline, file expectation, rule results, dependency context, and safe next-check guidance.
-- The interface reports that the root cause is unknown; it does not claim an AI investigation has happened.
+- Optional, explicitly requested OpenAI analysis over the synthetic fixture, with structured claims and server-side evidence-reference validation.
+- Simulated approve/reject decision record for a retry proposal; no job is executed or changed.
+- The interface reports when AI is not configured and keeps deterministic evidence visible either way.
 
 ## Requirements
 
@@ -32,7 +34,7 @@ python -m pip install -r backend\requirements-lock.txt
 python -m uvicorn batchflow_sentinel.api:app --app-dir backend --reload
 ```
 
-The API is at `http://127.0.0.1:8000`; its OpenAPI page is at `http://127.0.0.1:8000/docs`.
+The API is at `http://127.0.0.1:8000`; its OpenAPI page is at `http://127.0.0.1:8000/docs`. To enable optional AI analysis, set `OPENAI_API_KEY` and `OPENAI_MODEL` in this API process environment before starting it. `backend/.env.example` documents the variable names only. No external model call occurs until an operator selects **Generate AI analysis** in the incident view.
 
 ### Web app
 
@@ -49,6 +51,8 @@ Open the local URL printed by Vite. The client expects the API at `http://127.0.
 - `GET /api/health` — service status.
 - `GET /api/incidents` — synthetic incident summary list.
 - `GET /api/incidents/{incident_id}` — incident detail, source evidence, rules, dependencies, and read-only guidance.
+- `POST /api/incidents/{incident_id}/investigate` — explicitly requested AI analysis. Sends only the synthetic incident bundle when `OPENAI_API_KEY` and `OPENAI_MODEL` are configured.
+- `POST /api/incidents/{incident_id}/approval` — records a simulated approve/reject decision in memory; does not execute a job.
 
 ## Project documentation
 
@@ -62,14 +66,16 @@ Open the local URL printed by Vite. The client expects the API at `http://127.0.
 
 - React, TypeScript, Vite
 - Python, FastAPI, Uvicorn
-- PostgreSQL, Supabase Auth, React Flow, Recharts, and AI provider integration are considered for later phases; they are not part of this first slice.
+- PostgreSQL, Supabase Auth, React Flow, Recharts, and Gemini are considered for later phases; they are not part of this first slice.
 
 ## Security notes
 
 - Use only synthetic data in this repository and demo.
-- No credentials are required for the current application.
-- Deterministic checks set status; current explanations are fixed rule-based text, not model output.
-- Suggestions are read-only. No SQL/shell command or recovery operation can run.
+- No credentials are required for the local deterministic application. OpenAI variables are optional and server-side only.
+- Deterministic checks set status. AI runs only after an operator selects the analysis button and receives only synthetic fixture data.
+- The backend validates output shape and evidence IDs; this does not guarantee the model's interpretation is correct.
+- Approval history is in memory and resets when the API restarts. It is a demo simulation, not identity or durable audit evidence.
+- No SQL/shell command or recovery operation can run.
 - Revisit authentication, authorization, data retention, and provider terms before accepting non-synthetic data.
 
 ## Lifecycle status
