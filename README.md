@@ -54,11 +54,32 @@ Open the local URL printed by Vite. The client expects the API at `http://127.0.
 - `POST /api/incidents/{incident_id}/investigate` — explicitly requested AI analysis. Sends only the synthetic incident bundle when `OPENAI_API_KEY` and `OPENAI_MODEL` are configured.
 - `POST /api/incidents/{incident_id}/approval` — records a simulated approve/reject decision in memory; does not execute a job.
 
+## Testing
+
+### Backend unit and API tests
+
+```powershell
+python -m pip install -r backend\requirements-dev-lock.txt
+python -m pytest
+```
+
+### Frontend behavior tests and production build
+
+```powershell
+cd web
+npm ci
+npm test
+npm run build
+```
+
+The current suite covers deterministic rules, API behavior, evidence-reference validation, and key incident-desk interactions. AI provider calls are mocked in tests. Browser-level end-to-end tests and a manual accessibility review have not been completed.
+
 ## Project documentation
 
 - [Stage 01 — Understand](docs/01-UNDERSTAND/PROJECT_VISION.md)
 - [Stage 02 — Plan](docs/02-PLAN/STAGE_02_PLAN.md)
 - [Stage 03 — Build log](docs/03-BUILD/BUILD_LOG.md)
+- [Stage 04 — Test report](docs/04-TEST/TEST_REPORT.md)
 - [Security and AI safety plan](docs/02-PLAN/SECURITY_AND_AI_SAFETY_PLAN.md)
 - [Verification and release plan](docs/02-PLAN/VERIFICATION_AND_RELEASE_PLAN.md)
 
@@ -80,4 +101,4 @@ Open the local URL printed by Vite. The client expects the API at `http://127.0.
 
 ## Lifecycle status
 
-Understand and Plan documentation is complete. Build is in progress. Testing, review, shipping, and automation have not been completed. Do not treat planned verification or deployment as achieved results.
+Understand, Plan, and the first Build slice are documented. Stage 04 automated backend and frontend tests pass, and the frontend production build succeeds. Review, shipping, and automation have not been completed. Browser-level end-to-end tests and manual accessibility review remain open.

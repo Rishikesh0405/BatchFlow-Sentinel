@@ -1,4 +1,4 @@
-"""Read-only HTTP API for the local synthetic incident demo."""
+"""Synthetic incident API with optional AI analysis and simulated approvals."""
 
 from typing import Literal
 
@@ -12,7 +12,7 @@ from .investigation import ai_is_configured, run_investigation
 
 app = FastAPI(
     title="BatchFlow Sentinel API",
-    description="Read-only, synthetic file-batch incident investigation demo.",
+    description="Synthetic file-batch incident investigation demo with no recovery executor.",
     version="0.1.0",
 )
 

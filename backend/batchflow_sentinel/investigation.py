@@ -27,6 +27,18 @@ class InvestigationOutput(BaseModel):
     missing_information: list[str]
 
 
+def validate_evidence_references(
+    parsed: InvestigationOutput,
+    evidence_ids: set[str],
+) -> None:
+    """Reject factual claims without citations and any invented evidence ID."""
+    for claim in parsed.claims:
+        if claim.claim_type == "fact" and not claim.evidence_ids:
+            raise RuntimeError("AI provider returned a fact without evidence references")
+        if any(evidence_id not in evidence_ids for evidence_id in claim.evidence_ids):
+            raise RuntimeError("AI provider returned an unknown evidence reference")
+
+
 def ai_configuration() -> tuple[str | None, str | None]:
     return os.getenv("OPENAI_API_KEY"), os.getenv("OPENAI_MODEL")
 
@@ -81,11 +93,7 @@ def run_investigation() -> dict:
     if parsed is None:
         raise RuntimeError("AI provider returned no structured investigation")
 
-    for claim in parsed.claims:
-        if claim.claim_type == "fact" and not claim.evidence_ids:
-            raise RuntimeError("AI provider returned a fact without evidence references")
-        if any(evidence_id not in evidence_ids for evidence_id in claim.evidence_ids):
-            raise RuntimeError("AI provider returned an unknown evidence reference")
+    validate_evidence_references(parsed, evidence_ids)
 
     return {
         "mode": "openai-structured-output",
