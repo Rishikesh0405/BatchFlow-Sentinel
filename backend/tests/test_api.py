@@ -75,6 +75,26 @@ def test_approval_rejects_short_rationale(client):
     assert response.status_code == 422
 
 
+def test_approval_rejects_whitespace_only_rationale(client):
+    response = client.post(
+        f"/api/incidents/{INCIDENT_ID}/approval",
+        json={"decision": "reject", "rationale": "     "},
+    )
+
+    assert response.status_code == 422
+    assert client.get(f"/api/incidents/{INCIDENT_ID}").json()["approvals"] == []
+
+
+def test_approval_trims_rationale_before_recording(client):
+    response = client.post(
+        f"/api/incidents/{INCIDENT_ID}/approval",
+        json={"decision": "reject", "rationale": "  Reviewed in demo.  "},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["rationale"] == "Reviewed in demo."
+
+
 def test_investigation_returns_503_without_provider_configuration(client, monkeypatch):
     monkeypatch.setattr(api, "ai_is_configured", lambda: False)
     monkeypatch.setattr(api, "run_investigation", lambda: (_ for _ in ()).throw(AssertionError()))

@@ -4,7 +4,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .approvals import list_approvals, record_approval
 from .fixtures import INCIDENT_ID, get_incident_detail, get_incident_summaries
@@ -28,6 +28,13 @@ app.add_middleware(
 class ApprovalRequest(BaseModel):
     decision: Literal["approve", "reject"]
     rationale: str = Field(min_length=5, max_length=500)
+
+    @field_validator("rationale", mode="before")
+    @classmethod
+    def strip_rationale(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 @app.get("/api/health", tags=["system"])

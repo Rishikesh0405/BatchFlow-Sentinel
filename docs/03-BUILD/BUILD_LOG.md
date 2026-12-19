@@ -51,3 +51,11 @@ Create the first local, synthetic incident experience: deterministic file-arriva
 - AI is optional, explicitly triggered, and has no configured key/model in this workspace.
 - Dependency relationships and impact are synthetic configured workflow context, not inferred enterprise impact.
 - Automated test, AI evaluation, security review, and accessibility work remain for later lifecycle stages.
+
+## Stage 05 — Review follow-up
+
+- Reviewed the approval request validation and found that whitespace-only rationale passed the minimum-length check before being stored as an empty string. The API now trims rationale before Pydantic length validation; regression tests cover whitespace rejection and trimming valid input.
+- Reviewed the AI investigation boundary: analysis is user-triggered, receives the curated synthetic fixture, requires evidence IDs for facts, rejects unknown IDs, and does not execute commands. The provider path remains unverified against a live model by design.
+- Noted that the frontend imports Google Fonts from `fonts.googleapis.com`, creating a third-party browser request in the local demo. This remains a low-severity follow-up because it adds an external runtime dependency and makes the demo less self-contained.
+- Backend verification after the fix: `..\\.venv\\Scripts\\python.exe -m pytest` from `backend/` — **26 passed** in 0.24 seconds on 2026-12-19. Frontend code was not changed or re-run for this review.
+- No live model call or browser-level visual/accessibility review was performed.

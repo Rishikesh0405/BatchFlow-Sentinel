@@ -80,6 +80,7 @@ The current suite covers deterministic rules, API behavior, evidence-reference v
 - [Stage 02 — Plan](docs/02-PLAN/STAGE_02_PLAN.md)
 - [Stage 03 — Build log](docs/03-BUILD/BUILD_LOG.md)
 - [Stage 04 — Test report](docs/04-TEST/TEST_REPORT.md)
+- [Stage 05 — Review report](docs/05-REVIEW/REVIEW_REPORT.md)
 - [Security and AI safety plan](docs/02-PLAN/SECURITY_AND_AI_SAFETY_PLAN.md)
 - [Verification and release plan](docs/02-PLAN/VERIFICATION_AND_RELEASE_PLAN.md)
 
@@ -101,4 +102,4 @@ The current suite covers deterministic rules, API behavior, evidence-reference v
 
 ## Lifecycle status
 
-Understand, Plan, and the first Build slice are documented. Stage 04 automated backend and frontend tests pass, and the frontend production build succeeds. Review, shipping, and automation have not been completed. Browser-level end-to-end tests and manual accessibility review remain open.
+Understand, Plan, the first Build slice, and Stage 05 review are documented. Stage 04 automated backend and frontend tests pass, and the frontend production build succeeds. The Stage 05 review fixed whitespace-only approval rationale validation; its backend regression suite passes. Shipping and automation have not been completed. Browser-level end-to-end tests and manual accessibility review remain open.
