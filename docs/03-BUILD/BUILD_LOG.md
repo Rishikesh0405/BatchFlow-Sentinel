@@ -66,3 +66,10 @@ Create the first local, synthetic incident experience: deterministic file-arriva
 - Added a local user guide and 13 explained Mermaid diagrams covering current architecture and clearly marked future designs.
 - Added lifecycle evidence index and status pages for stages 07 and 08. No screenshot was fabricated or added.
 - Verification: `git diff --check` and Markdown link target inspection completed on 2026-12-22; no application code changed and no application tests were rerun.
+
+## Stage 07 — Ship preparation
+
+- Performed a local release-readiness review. No Git remote, license file, GitHub Actions workflow, or deployment target is configured; no push or deploy was performed.
+- Targeted tracked-file scan found no common OpenAI project-key, GitHub token, or AWS access-key patterns. This was not a complete secret audit.
+- Re-ran release checks: backend pytest **26 passed**; frontend Vitest **3 passed**; `npm run build` passed.
+- Recorded required owner decisions and the unauthenticated/local-only limitation in `docs/07-SHIP/RELEASE_READINESS.md`.

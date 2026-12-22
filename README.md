@@ -162,7 +162,7 @@ The supported run path is local development only. No hosted environment, contain
 | 04 Test | [Test report](docs/04-TEST/TEST_REPORT.md) |
 | 05 Review | [Review report](docs/05-REVIEW/REVIEW_REPORT.md) |
 | 06 Document | [Documentation report](docs/06-DOCUMENT/DOCUMENTATION_REPORT.md), [user guide](docs/06-DOCUMENT/USER_GUIDE.md), and [diagrams](docs/diagrams/ARCHITECTURE_DIAGRAMS.md) |
-| 07 Ship | [Status](docs/07-SHIP/README.md); not started and requires separate owner approval before publication or deployment. |
+| 07 Ship | [Release readiness](docs/07-SHIP/RELEASE_READINESS.md); local preparation complete, publication/deployment not performed. |
 | 08 Automate | [Status](docs/08-AUTOMATE/README.md); not started and no CI/CD workflow is configured. |
 
 The [Codex Evidence Pack index](docs/CODEX_EVIDENCE/README.md) links to actual stage records and lists evidence that has not been captured.
