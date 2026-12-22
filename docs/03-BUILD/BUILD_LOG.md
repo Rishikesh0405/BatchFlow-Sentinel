@@ -59,3 +59,10 @@ Create the first local, synthetic incident experience: deterministic file-arriva
 - Noted that the frontend imports Google Fonts from `fonts.googleapis.com`, creating a third-party browser request in the local demo. This remains a low-severity follow-up because it adds an external runtime dependency and makes the demo less self-contained.
 - Backend verification after the fix: `..\\.venv\\Scripts\\python.exe -m pytest` from `backend/` — **26 passed** in 0.24 seconds on 2026-12-19. Frontend code was not changed or re-run for this review.
 - No live model call or browser-level visual/accessibility review was performed.
+
+## Stage 06 — Documentation follow-up
+
+- Reworked the README to describe the implemented demo, setup, environment variables, API, test commands, data boundary, and unconfigured database/deployment state.
+- Added a local user guide and 13 explained Mermaid diagrams covering current architecture and clearly marked future designs.
+- Added lifecycle evidence index and status pages for stages 07 and 08. No screenshot was fabricated or added.
+- Verification: `git diff --check` and Markdown link target inspection completed on 2026-12-22; no application code changed and no application tests were rerun.

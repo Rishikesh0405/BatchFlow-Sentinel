@@ -2,18 +2,62 @@
 
 **Every file has a journey. Every failure has an explanation.**
 
-BatchFlow Sentinel is a synthetic, evidence-first demo for investigating file-driven business batch incidents. The initial slice detects when a configured inbound settlement file has missed its expected arrival deadline, shows the available evidence and downstream wait state, and clearly states that the root cause is unknown.
+BatchFlow Sentinel is a local, synthetic demonstration of evidence-first investigation for file-driven batch incidents. Its first scenario shows a fictional inbound settlement file that missed its expected arrival deadline while a downstream job waits. Deterministic rules establish what the fixture shows; optional AI can summarize the same evidence and must preserve uncertainty.
 
-> **Demo boundary:** all company names, files, timestamps, and events are fictional. This local prototype has no production connectors, database, authentication, or recovery executor. It is not a compliance product.
+> **Demo boundary:** all organizations, files, timestamps, and events are fictional. This repository does not provide a production monitoring service, compliance product, or recovery executor.
 
-## Current functionality
+## Problem
 
-- Deterministic file-arrival deadline, duplicate, and empty-file checks over one curated synthetic incident.
-- FastAPI endpoints for incident list/detail, optional AI investigation, and an in-memory approval simulation.
-- React incident dashboard with timeline, file expectation, rule results, dependency context, and safe next-check guidance.
-- Optional, explicitly requested OpenAI analysis over the synthetic fixture, with structured claims and server-side evidence-reference validation.
-- Simulated approve/reject decision record for a retry proposal; no job is executed or changed.
-- The interface reports when AI is not configured and keeps deterministic evidence visible either way.
+Batch and data operations teams may need to piece together file expectations, scheduler events, and downstream waits across separate systems. This demo explores a focused incident view that puts a configured expectation, observed synthetic evidence, deterministic rule results, and dependency context together. The product hypothesis and intended users are documented in [Stage 01 — Understand](docs/01-UNDERSTAND/PROJECT_VISION.md); it has not been validated with production users.
+
+## Current features
+
+- Deterministic overdue, duplicate, and empty-file rule checks over a curated synthetic scenario.
+- Incident list and detail API, evidence timeline, rule results, and configured downstream dependency context.
+- Optional operator-triggered OpenAI structured investigation over only the synthetic incident fixture.
+- Server validation that factual AI claims cite supplied evidence IDs and that no unknown evidence IDs appear.
+- Simulated approve/reject decision record with a rationale. Recording a decision does not execute or change a job.
+- Backend and frontend automated tests for current domain/API behavior and core UI interactions.
+
+Only one missing inbound settlement incident is implemented. There is no production connector, data import, login, PostgreSQL persistence, multi-agent orchestration, RAG, or automation pipeline.
+
+## Screenshots
+
+No screenshots of a running browser session are checked in yet. This keeps the repository clear of mockups presented as working output. See the [local demo guide](docs/06-DOCUMENT/USER_GUIDE.md) for how to run the app before capturing a real screenshot.
+
+## Architecture
+
+The React client calls a local FastAPI API. The Python domain evaluates the fixed fixture independently from the optional model call. Approval decisions are kept in process memory. The current system and planned future boundaries are explained in the [architecture diagrams](docs/diagrams/ARCHITECTURE_DIAGRAMS.md).
+
+```mermaid
+flowchart LR
+    Operator[Operator] --> Web[React and TypeScript client]
+    Web --> API[FastAPI local API]
+    Fixture[Synthetic fixture] --> Rules[Deterministic Python rules]
+    API --> Rules
+    API --> Approval[In-memory approval simulation]
+    API -. optional explicit request .-> AI[OpenAI structured investigation]
+    Rules --> API
+    AI -. validated result .-> API
+    API --> Web
+```
+
+The AI is not authoritative for incident detection. A schema-valid response is not proof of factual correctness; evidence-reference validation only checks that cited IDs exist in the supplied fixture.
+
+## AI investigation flow
+
+The operator can request an investigation from the incident view when the API process has `OPENAI_API_KEY` and `OPENAI_MODEL` configured. The API sends a curated synthetic evidence bundle to a single OpenAI request and validates the structured response and evidence IDs. The model receives no shell, database, or recovery tools. AI failures do not replace the deterministic incident status or remove the raw evidence.
+
+The demo uses one provider adapter. Multi-agent orchestration, Gemini, model routing, retrieval, embeddings, and tool calling are deferred because the current fixture does not require them. See [Security and AI safety plan](docs/02-PLAN/SECURITY_AND_AI_SAFETY_PLAN.md).
+
+## Technology
+
+- **Frontend:** React, TypeScript, Vite, Vitest, React Testing Library.
+- **Backend:** Python, FastAPI, Pydantic, Uvicorn, pytest.
+- **Optional AI:** OpenAI Python SDK, called server-side only after an operator request.
+- **Not configured:** PostgreSQL, Supabase Auth, hosted infrastructure, GitHub Actions, and recovery integrations.
+
+Dependencies are pinned in the backend lock files and `web/package-lock.json`. The implementation and trade-offs are recorded in [Technology decisions](docs/02-PLAN/TECHNOLOGY_DECISIONS.md).
 
 ## Requirements
 
@@ -21,11 +65,9 @@ BatchFlow Sentinel is a synthetic, evidence-first demo for investigating file-dr
 - Node.js 22.12 or newer for the current Vite toolchain.
 - npm.
 
-## Run locally
+## Install and run locally
 
-From the repository root, open two terminals.
-
-### API
+From the repository root, start the API in one PowerShell terminal:
 
 ```powershell
 py -3 -m venv .venv
@@ -34,9 +76,9 @@ python -m pip install -r backend\requirements-lock.txt
 python -m uvicorn batchflow_sentinel.api:app --app-dir backend --reload
 ```
 
-The API is at `http://127.0.0.1:8000`; its OpenAPI page is at `http://127.0.0.1:8000/docs`. To enable optional AI analysis, set `OPENAI_API_KEY` and `OPENAI_MODEL` in this API process environment before starting it. `backend/.env.example` documents the variable names only. No external model call occurs until an operator selects **Generate AI analysis** in the incident view.
+The API listens at `http://127.0.0.1:8000`; interactive API docs are at `http://127.0.0.1:8000/docs`.
 
-### Web app
+In a second terminal from the repository root, start the web client:
 
 ```powershell
 cd web
@@ -44,26 +86,46 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The client expects the API at `http://127.0.0.1:8000` by default. To change it, set `VITE_API_BASE_URL` in a local `.env` file under `web/` (never place secrets there).
+Open the local address shown by Vite, usually `http://localhost:5173`. The client defaults to `http://127.0.0.1:8000`. To change that base URL, set `VITE_API_BASE_URL` in an uncommitted `web/.env` file.
 
-## API endpoints
+## Environment configuration
 
-- `GET /api/health` — service status.
-- `GET /api/incidents` — synthetic incident summary list.
-- `GET /api/incidents/{incident_id}` — incident detail, source evidence, rules, dependencies, and read-only guidance.
-- `POST /api/incidents/{incident_id}/investigate` — explicitly requested AI analysis. Sends only the synthetic incident bundle when `OPENAI_API_KEY` and `OPENAI_MODEL` are configured.
-- `POST /api/incidents/{incident_id}/approval` — records a simulated approve/reject decision in memory; does not execute a job.
+Optional AI configuration belongs in the API server process environment:
 
-## Testing
+```powershell
+$env:OPENAI_API_KEY = "your-server-side-key"
+$env:OPENAI_MODEL = "your-enabled-model"
+python -m uvicorn batchflow_sentinel.api:app --app-dir backend --reload
+```
 
-### Backend unit and API tests
+Replace the placeholders with values you control. Never commit a real key or put it in a `VITE_` variable or browser bundle. `backend/.env.example` lists the names without values. The API reports whether configuration is present, but it does not call the provider until the operator selects **Generate AI analysis**.
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Service status, demo mode, and AI configuration presence. |
+| `GET` | `/api/incidents` | Synthetic incident summary list. |
+| `GET` | `/api/incidents/{incident_id}` | Incident detail, evidence, rules, dependencies, guidance, and simulated approvals. |
+| `POST` | `/api/incidents/{incident_id}/investigate` | Explicitly requested optional AI analysis. |
+| `POST` | `/api/incidents/{incident_id}/approval` | Records a simulated approve/reject decision; no job is executed. |
+
+Full request and response schemas are available from the local OpenAPI page at `http://127.0.0.1:8000/docs` after starting the API.
+
+## Database setup
+
+There is no database to configure for this demo. Incident data comes from a Python fixture and simulated approval history is held in memory, which resets when the API process restarts. The ER diagram in the [architecture diagram set](docs/diagrams/ARCHITECTURE_DIAGRAMS.md#8-logical-database-er-diagram--proposed-only) is a future logical proposal, not a deployed schema.
+
+## Tests and build
+
+Backend tests from the repository root:
 
 ```powershell
 python -m pip install -r backend\requirements-dev-lock.txt
 python -m pytest
 ```
 
-### Frontend behavior tests and production build
+Frontend behavior tests and production build:
 
 ```powershell
 cd web
@@ -72,34 +134,44 @@ npm test
 npm run build
 ```
 
-The current suite covers deterministic rules, API behavior, evidence-reference validation, and key incident-desk interactions. AI provider calls are mocked in tests. Browser-level end-to-end tests and a manual accessibility review have not been completed.
+The existing suite uses synthetic data; provider calls are mocked. See the [Stage 04 Test Report](docs/04-TEST/TEST_REPORT.md) for recorded results. Browser end-to-end and manual accessibility checks remain open.
 
-## Project documentation
+## Deployment
 
-- [Stage 01 — Understand](docs/01-UNDERSTAND/PROJECT_VISION.md)
-- [Stage 02 — Plan](docs/02-PLAN/STAGE_02_PLAN.md)
-- [Stage 03 — Build log](docs/03-BUILD/BUILD_LOG.md)
-- [Stage 04 — Test report](docs/04-TEST/TEST_REPORT.md)
-- [Stage 05 — Review report](docs/05-REVIEW/REVIEW_REPORT.md)
-- [Security and AI safety plan](docs/02-PLAN/SECURITY_AND_AI_SAFETY_PLAN.md)
-- [Verification and release plan](docs/02-PLAN/VERIFICATION_AND_RELEASE_PLAN.md)
+The supported run path is local development only. No hosted environment, container, release workflow, or deployment credentials are configured. Do not expose this unauthenticated API to a public or shared network. A future hosted design needs an approved privacy boundary, authentication and authorization, persistence, provider review, security checks, and a separate owner decision to publish or deploy. No cloud deployment steps are claimed here.
 
-## Stack
+## Security and privacy
 
-- React, TypeScript, Vite
-- Python, FastAPI, Uvicorn
-- PostgreSQL, Supabase Auth, React Flow, Recharts, and Gemini are considered for later phases; they are not part of this first slice.
+- Use only the fictional fixture and synthetic values.
+- Keep provider credentials on the API server. Do not commit secrets.
+- Treat evidence and log-like text as untrusted input.
+- Deterministic rules establish incident facts. AI output may summarize evidence but is not proof of cause.
+- The API checks response shape and evidence references, not semantic truth.
+- Approval history is in memory and unauthenticated; it is not a durable audit record.
+- No SQL or shell command runs, and no recovery action can execute.
+- The client imports fonts from Google Fonts, which creates an external browser request; see the low-severity finding in the [Stage 05 Review Report](docs/05-REVIEW/REVIEW_REPORT.md).
+- Revisit authentication, authorization, retention, and provider terms before any non-synthetic use.
 
-## Security notes
+## Codex lifecycle documentation
 
-- Use only synthetic data in this repository and demo.
-- No credentials are required for the local deterministic application. OpenAI variables are optional and server-side only.
-- Deterministic checks set status. AI runs only after an operator selects the analysis button and receives only synthetic fixture data.
-- The backend validates output shape and evidence IDs; this does not guarantee the model's interpretation is correct.
-- Approval history is in memory and resets when the API restarts. It is a demo simulation, not identity or durable audit evidence.
-- No SQL/shell command or recovery operation can run.
-- Revisit authentication, authorization, data retention, and provider terms before accepting non-synthetic data.
+| Stage | Artifact or status |
+|---|---|
+| 01 Understand | [Project vision and discovery documents](docs/01-UNDERSTAND/PROJECT_VISION.md) |
+| 02 Plan | [Stage 02 plan](docs/02-PLAN/STAGE_02_PLAN.md) and supporting plans |
+| 03 Build | [Build log](docs/03-BUILD/BUILD_LOG.md) |
+| 04 Test | [Test report](docs/04-TEST/TEST_REPORT.md) |
+| 05 Review | [Review report](docs/05-REVIEW/REVIEW_REPORT.md) |
+| 06 Document | [Documentation report](docs/06-DOCUMENT/DOCUMENTATION_REPORT.md), [user guide](docs/06-DOCUMENT/USER_GUIDE.md), and [diagrams](docs/diagrams/ARCHITECTURE_DIAGRAMS.md) |
+| 07 Ship | [Status](docs/07-SHIP/README.md); not started and requires separate owner approval before publication or deployment. |
+| 08 Automate | [Status](docs/08-AUTOMATE/README.md); not started and no CI/CD workflow is configured. |
 
-## Lifecycle status
+The [Codex Evidence Pack index](docs/CODEX_EVIDENCE/README.md) links to actual stage records and lists evidence that has not been captured.
 
-Understand, Plan, the first Build slice, and Stage 05 review are documented. Stage 04 automated backend and frontend tests pass, and the frontend production build succeeds. The Stage 05 review fixed whitespace-only approval rationale validation; its backend regression suite passes. Shipping and automation have not been completed. Browser-level end-to-end tests and manual accessibility review remain open.
+## Roadmap
+
+1. Complete a real browser and accessibility review of the current synthetic flow.
+2. Decide whether to remove the Google Fonts request or bundle approved font assets.
+3. Evaluate a hosted demo only after documenting identity, authorization, data retention, and provider boundaries.
+4. Add persistence, integrations, expanded scenarios, AI evaluation, or recovery execution only after a separately reviewed plan and owner approval.
+
+Do not treat roadmap items as implemented commitments.
