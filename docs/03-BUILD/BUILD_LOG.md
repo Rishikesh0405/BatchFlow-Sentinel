@@ -73,3 +73,10 @@ Create the first local, synthetic incident experience: deterministic file-arriva
 - Targeted tracked-file scan found no common OpenAI project-key, GitHub token, or AWS access-key patterns. This was not a complete secret audit.
 - Re-ran release checks: backend pytest **26 passed**; frontend Vitest **3 passed**; `npm run build` passed.
 - Recorded required owner decisions and the unauthenticated/local-only limitation in `docs/07-SHIP/RELEASE_READINESS.md`.
+
+## Stage 08 — Automation
+
+- Added `.github/workflows/ci.yml` for backend pytest on Python 3.11 and 3.14 and frontend tests/build on Node.js 22.12.0. Jobs run for pushes, pull requests, and manual dispatch with read-only repository contents permission.
+- The workflow has no secret requirements and no publish/deploy steps. GitHub-hosted execution remains unverified because this local repository has no remote.
+- Local backend tests, frontend tests, and production build were run immediately before adding the workflow; the workflow commands match those passing local commands.
+- Official action releases were checked via GitHub in this session; details and links are in `docs/08-AUTOMATE/AUTOMATION_REPORT.md`.

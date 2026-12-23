@@ -1,6 +1,6 @@
 # BatchFlow Sentinel Architecture Diagrams
 
-These diagrams describe the local fixture-based demo as implemented on 2026-12-22. Anything labeled **planned** or **future** is a design direction only. It is not configured in this repository. The present system has one optional model call, one synthetic incident, no database, no sign-in, and no action executor.
+These diagrams describe the local fixture-based demo documented in Stage 06 on 2026-12-22. Stage 08 later added a local CI workflow, reflected in Diagram 12. Anything labeled **planned** or **future** is a design direction only. The application still has one optional model call, one synthetic incident, no database, no sign-in, and no action executor.
 
 ## 1. High-level system architecture
 
@@ -258,13 +258,16 @@ The supported setup runs the frontend and API locally. No container, hosted envi
 
 ```mermaid
 flowchart LR
-    Commit[Local commit] --> Local[Developer may run documented checks]
-    Local -->|Current repository has no remote or workflow| End[No automated CI/CD configured]
-    FutureCommit[Future approved push or pull request] -. planned .-> CI[GitHub Actions: backend, frontend, build]
-    CI -. future owner-approved release .-> Deploy[Hosted deployment]
+    Commit[Local commit] --> Local[Developer can run documented checks]
+    Local -->|After an authorized push or pull request| CI[GitHub Actions CI workflow]
+    CI --> Backend[Backend pytest on Python 3.11 and 3.14]
+    CI --> Frontend[Frontend tests and production build on Node 22.12]
+    Backend --> Checks[Read-only checks; no release/deploy]
+    Frontend --> Checks
+    Local -. no remote configured .-> Pending[No GitHub-hosted run observed]
 ```
 
-The repository has local Git history but no configured remote or GitHub Actions workflow. The lower path is a future plan and does not describe an active pipeline or deployment.
+The workflow exists locally and runs only on GitHub events. The repository has no configured remote, so no GitHub-hosted run has occurred. The workflow does not publish or deploy.
 
 ## 13. Eight-stage Codex lifecycle
 

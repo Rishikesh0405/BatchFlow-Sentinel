@@ -18,6 +18,7 @@ Batch and data operations teams may need to piece together file expectations, sc
 - Server validation that factual AI claims cite supplied evidence IDs and that no unknown evidence IDs appear.
 - Simulated approve/reject decision record with a rationale. Recording a decision does not execute or change a job.
 - Backend and frontend automated tests for current domain/API behavior and core UI interactions.
+- GitHub Actions workflow for backend tests across supported Python versions and frontend tests/build; a GitHub-hosted run is pending because no remote is configured.
 
 Only one missing inbound settlement incident is implemented. There is no production connector, data import, login, PostgreSQL persistence, multi-agent orchestration, RAG, or automation pipeline.
 
@@ -55,7 +56,7 @@ The demo uses one provider adapter. Multi-agent orchestration, Gemini, model rou
 - **Frontend:** React, TypeScript, Vite, Vitest, React Testing Library.
 - **Backend:** Python, FastAPI, Pydantic, Uvicorn, pytest.
 - **Optional AI:** OpenAI Python SDK, called server-side only after an operator request.
-- **Not configured:** PostgreSQL, Supabase Auth, hosted infrastructure, GitHub Actions, and recovery integrations.
+- **Not configured:** PostgreSQL, Supabase Auth, hosted infrastructure, recovery integrations, or a GitHub remote. A local GitHub Actions workflow exists; no hosted run has occurred.
 
 Dependencies are pinned in the backend lock files and `web/package-lock.json`. The implementation and trade-offs are recorded in [Technology decisions](docs/02-PLAN/TECHNOLOGY_DECISIONS.md).
 
@@ -163,7 +164,7 @@ The supported run path is local development only. No hosted environment, contain
 | 05 Review | [Review report](docs/05-REVIEW/REVIEW_REPORT.md) |
 | 06 Document | [Documentation report](docs/06-DOCUMENT/DOCUMENTATION_REPORT.md), [user guide](docs/06-DOCUMENT/USER_GUIDE.md), and [diagrams](docs/diagrams/ARCHITECTURE_DIAGRAMS.md) |
 | 07 Ship | [Release readiness](docs/07-SHIP/RELEASE_READINESS.md); local preparation complete, publication/deployment not performed. |
-| 08 Automate | [Status](docs/08-AUTOMATE/README.md); not started and no CI/CD workflow is configured. |
+| 08 Automate | [Status](docs/08-AUTOMATE/README.md) and [automation report](docs/08-AUTOMATE/AUTOMATION_REPORT.md); workflow added, GitHub-hosted run pending a remote. |
 
 The [Codex Evidence Pack index](docs/CODEX_EVIDENCE/README.md) links to actual stage records and lists evidence that has not been captured.
 
