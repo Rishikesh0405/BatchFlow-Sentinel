@@ -80,3 +80,8 @@ Create the first local, synthetic incident experience: deterministic file-arriva
 - The workflow has no secret requirements and no publish/deploy steps. GitHub-hosted execution remains unverified because this local repository has no remote.
 - Local backend tests, frontend tests, and production build were run immediately before adding the workflow; the workflow commands match those passing local commands.
 - Official action releases were checked via GitHub in this session; details and links are in `docs/08-AUTOMATE/AUTOMATION_REPORT.md`.
+
+## Local demo connection troubleshooting
+
+- After a desktop browser showed `ERR_CONNECTION_REFUSED` at `localhost:5173`, verified that the long-running servers started through the Codex command environment were not reachable from the desktop browser. Stopped those isolated sessions and added same-machine startup instructions to the user guide.
+- User action required: start API and Vite in two terminals on the desktop host, then reload the local URL. The desktop browser could not be programmatically validated from this execution environment.

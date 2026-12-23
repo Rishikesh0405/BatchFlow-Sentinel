@@ -89,6 +89,8 @@ npm run dev
 
 Open the local address shown by Vite, usually `http://localhost:5173`. The client defaults to `http://127.0.0.1:8000`. To change that base URL, set `VITE_API_BASE_URL` in an uncommitted `web/.env` file.
 
+If the browser reports a localhost connection error, make sure both the API and Vite terminals are running on the same computer as the browser. See the [local connection troubleshooting steps](docs/06-DOCUMENT/USER_GUIDE.md#if-the-browser-says-localhost-cannot-be-reached).
+
 ## Environment configuration
 
 Optional AI configuration belongs in the API server process environment:

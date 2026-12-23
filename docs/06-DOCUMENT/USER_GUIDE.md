@@ -27,6 +27,24 @@ npm run dev
 
 Open the local address printed by Vite, usually `http://localhost:5173`. The client calls the API at `http://127.0.0.1:8000` by default. To use another API base URL, set `VITE_API_BASE_URL` in an uncommitted `web/.env` file.
 
+### If the browser says localhost cannot be reached
+
+Both servers must be running on the same computer/network environment as the browser. Keep each terminal open while using the app. In the API terminal, from the repository root:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn batchflow_sentinel.api:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, from the repository root:
+
+```powershell
+cd web
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+Then check `http://127.0.0.1:8000/api/health` and reload `http://localhost:5173/`. A server started in a separate Codex execution environment may not be reachable from the desktop browser; start these commands on the computer that is opening the page.
+
 ## Investigate the seeded incident
 
 1. Open the single incident in the incident desk.
