@@ -11,12 +11,12 @@ flowchart LR
     API --> Domain[Deterministic Python domain rules]
     Fixtures[Synthetic incident fixture] --> Domain
     API --> Approval[In-memory approval simulation]
-    API -. user-triggered only .-> Model[OpenAI Responses API]
+    API -. user-triggered only .-> Model[Gemini Interactions API]
     Model -. structured claims .-> API
     API --> Web
 ```
 
-The browser reads a seeded incident through the API. Python rules establish the incident state. An optional OpenAI request can summarize only the synthetic fixture. The approval route records a simulation in process memory and has no execution connection.
+The browser reads a seeded incident through the API. Python rules establish the incident state. An optional Gemini request can summarize only the synthetic fixture. The approval route records a simulation in process memory and has no execution connection.
 
 ## 2. Frontend and backend architecture
 
@@ -39,7 +39,7 @@ flowchart TB
       Routes --> AI
     end
     Client -->|JSON over local HTTP| Routes
-    AI -. optional provider request .-> OpenAI[OpenAI API]
+    AI -. optional provider request .-> Gemini[Google Gemini API]
 ```
 
 This is the implemented separation. The domain does not depend on the React client. The current API and approval storage are small local-demo components; no database or identity service is connected.
@@ -105,7 +105,7 @@ sequenceDiagram
     participant UI as React client
     participant API as FastAPI
     participant Bundle as Synthetic fixture
-    participant Model as OpenAI Responses API
+    participant Model as Gemini Interactions API
     User->>UI: Click Generate AI analysis
     UI->>API: POST /api/incidents/{id}/investigate
     API->>API: Check server-side provider configuration
@@ -249,10 +249,10 @@ flowchart LR
       Vite -->|HTTP API requests| API
       API --> Fixture
     end
-    API -. optional user-triggered request .-> OpenAI[OpenAI API]
+    API -. optional user-triggered request .-> Gemini[Google Gemini API]
 ```
 
-The supported setup runs the frontend and API locally. No container, hosted environment, database, or production deployment is configured. OpenAI is contacted only if server-side configuration is supplied and the operator requests analysis.
+The supported setup runs the frontend and API locally. No container, hosted environment, database, or production deployment is configured. Gemini is contacted only if server-side configuration is supplied and the operator requests analysis.
 
 ## 12. GitHub CI/CD workflow
 

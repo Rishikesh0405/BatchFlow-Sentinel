@@ -68,7 +68,7 @@ The project owner approved Stage 03 and asked to apply any needed planning chang
 
 - **Actual user prompt:** “continue” (the prior user brief specified that explicit approval was required before Stage 02).
 - **Capabilities used:** workspace listing/read, Codex plugin catalog search, web research for official technical documentation.
-- **Sources consulted:** Vite, FastAPI, OpenAI Structured Outputs, Supabase Auth and RLS documentation; links are recorded in `TECHNOLOGY_DECISIONS.md`.
+- **Sources consulted (historical):** Vite, FastAPI, initial structured-output provider, Supabase Auth and RLS documentation; links and the later provider decision are recorded in `TECHNOLOGY_DECISIONS.md`.
 - **Models/reasoning effort:** Codex model label available in session: GPT-6. Exact reasoning-effort configuration and model IDs for any external API were unavailable; no external model call was made.
 - **Files created:** the Stage 02 planning documents in this directory.
 - **Verification:** confirmed the workspace was not a Git repository and reviewed the Stage 01 functional/non-functional requirements and risk register. No application tests were run or claimed.

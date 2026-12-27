@@ -5,6 +5,8 @@ import App from "./App";
 
 const incidentId = "inc-20261216-001";
 let aiAvailable = false;
+let aiConnectionStatus: "unavailable" | "not_checked" | "connected" | "failed" = "unavailable";
+let investigationFailure = false;
 let approvalHistory: Record<string, unknown>[] = [];
 
 const summary = {
@@ -93,22 +95,26 @@ function jsonResponse(value: unknown, status = 200) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   aiAvailable = false;
+  aiConnectionStatus = "unavailable";
+  investigationFailure = false;
   approvalHistory = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const method = init?.method ?? "GET";
 
     if (url.endsWith("/api/health")) {
-      return jsonResponse({ ai_available: aiAvailable });
+      return jsonResponse({ ai_available: aiAvailable, ai_configured: aiAvailable, ai_provider: "gemini", ai_connection_status: aiConnectionStatus });
     }
     if (url.endsWith("/api/incidents")) {
       return jsonResponse({ items: [summary] });
     }
     if (method === "POST" && url.endsWith("/investigate")) {
+      if (investigationFailure) return jsonResponse({ detail: "AI investigation could not be completed" }, 502);
       return jsonResponse({
-        mode: "openai-structured-output",
-        provider: "openai",
+        mode: "gemini-structured-output",
+        provider: "gemini",
         model: "synthetic-test-model",
         summary: "The validation job is waiting; the source-side cause remains unknown.",
         claims: [
@@ -155,23 +161,39 @@ describe("incident desk", () => {
     expect(await screen.findByRole("heading", { name: summary.title })).toBeTruthy();
     expect(screen.getByText("Root cause not established")).toBeTruthy();
     expect(screen.getByText("The validation job is waiting for this file.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "AI not configured" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Gemini investigation unavailable" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getAllByText("Gemini investigation unavailable")).toHaveLength(2);
   });
 
   it("only requests AI analysis after the operator selects the action", async () => {
     aiAvailable = true;
+    aiConnectionStatus = "not_checked";
     const user = userEvent.setup();
     render(<App />);
 
-    const action = await screen.findByRole("button", { name: /Generate AI analysis/ });
+    const action = await screen.findByRole("button", { name: /Generate Gemini analysis/ });
     expect(action).toBeTruthy();
     expect(vi.mocked(fetch).mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
 
     await user.click(action);
 
     expect(await screen.findByText(/The validation job is waiting; the source-side cause remains unknown/)).toBeTruthy();
-    expect(await screen.findByText(/Evidence references validated/)).toBeTruthy();
+    expect(await screen.findByText(/Evidence IDs checked/)).toBeTruthy();
+    expect(await screen.findByText("Gemini connected")).toBeTruthy();
     expect(vi.mocked(fetch).mock.calls.some(([url, init]) => String(url).endsWith("/investigate") && init?.method === "POST")).toBe(true);
+  });
+
+  it("shows a failed connection state when an investigation request fails", async () => {
+    aiAvailable = true;
+    aiConnectionStatus = "not_checked";
+    investigationFailure = true;
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: /Generate Gemini analysis/ }));
+
+    expect(await screen.findByText("Gemini connection failed")).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toContain("AI investigation could not be completed");
   });
 
   it("requires a rationale and records approval as a non-executing simulation", async () => {
@@ -187,5 +209,34 @@ describe("incident desk", () => {
     expect((await screen.findByRole("status")).textContent).toContain("No job was run.");
     expect(await screen.findByText(/Approved for synthetic review/)).toBeTruthy();
     expect(vi.mocked(fetch).mock.calls.some(([url, init]) => String(url).endsWith("/approval") && init?.method === "POST")).toBe(true);
+  });
+
+  it("derives dashboard counts from API data and persists the selected theme", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText("At risk")).toBeTruthy();
+    expect(screen.queryByText("BLOCKED STAGES")).toBeNull();
+    const failedJobsMetric = screen.getByText("FAILED JOBS").closest(".metric-card")?.querySelector(".metric-value");
+    expect(failedJobsMetric?.textContent).toBe("Not reported");
+    expect(screen.getByText("2 blocked")).toBeTruthy();
+    const themeButton = screen.getByRole("button", { name: "Switch to dark theme" });
+    await user.click(themeButton);
+
+    expect(screen.getByRole("button", { name: "Switch to light theme" }).getAttribute("aria-pressed")).toBe("true");
+    expect(window.localStorage.getItem("batchflow-theme")).toBe("dark");
+  });
+
+  it("refreshes API data without reloading the page", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { name: summary.title });
+    const healthCalls = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/api/health")).length;
+
+    const refreshButton = screen.getByRole("button", { name: /Refresh data/ });
+    await user.click(refreshButton);
+
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/api/health")).length).toBe(healthCalls + 1);
+    expect(await screen.findByRole("heading", { name: summary.title })).toBeTruthy();
   });
 });

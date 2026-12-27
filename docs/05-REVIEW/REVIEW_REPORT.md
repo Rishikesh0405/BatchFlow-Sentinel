@@ -37,3 +37,19 @@ Reviewed the deterministic incident and API boundaries, approval simulation, opt
 - **User instruction:** “I checked the files and code so i can give the approve for the stage 5”.
 - **Capabilities used:** workspace source and documentation inspection, targeted API/test edit, local pytest run, and Git diff review.
 - **Model:** GPT-6 for this Codex session. Exact reasoning-effort configuration was unavailable. No external model was called.
+
+## Frontend follow-up review
+
+**Date:** 2026-12-25. Exact time is Not available.
+
+- Reviewed the table width/wrapping changes, theme persistence, data-derived KPIs, and real in-page navigation targets.
+- Confirmed the interface uses current API fields for incident totals, rule status, dependencies, and evidence sources. The planned failed-job KPI reports “Not reported” because failed-job events and pipeline inventories are absent from the API.
+- Automated verification: frontend tests **5 passed**; production build passed. Final run details are in [`TEST_REPORT.md`](../04-TEST/TEST_REPORT.md).
+- Browser visual review remains unverified because the desktop browser could not connect to the local Vite server started in the Codex command environment. No screenshot or manual accessibility result is claimed.
+- No backend API or database changes were made. No deployment was performed.
+- Current local URL checks from the Codex command environment timed out even though Vite and Uvicorn reported successful startup. Desktop browser access is isolated from those command sessions; no application-level HTTP failure was diagnosed.
+- The dashboard now retains the plan’s four KPI categories. Failed jobs are explicitly “Not reported” because the current API has no such feed; blocked stage totals remain beside the actual pipeline dependency view.
+
+### Screenshot-guided visual follow-up — 2026-12-25
+
+The user screenshots showed a loaded app with API connected and highlighted small typography, narrow incident columns, and scroll whitespace. Those concerns were addressed with a larger type/spacing scale, a wider split pane on wide screens, stacked layout below 1450 px, and sticky selected incident list on wide screens. The earlier local timeout was specific to the Codex environment. No post-change screenshot is available. Frontend tests passed 5/5 and build passed.

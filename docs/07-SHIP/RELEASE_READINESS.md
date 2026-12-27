@@ -35,8 +35,22 @@ The commands above were run during Stage 07 on 2026-12-22. No tests were added o
 
 No push, pull request, public repository creation, release tag, or deployment was performed. These actions remain subject to separate owner authorization. The existing local Git history is preserved and no remote was added.
 
+## Frontend follow-up status — 2026-12-25
+
+The incident desk now has a persisted theme toggle, corrected table wrapping, API-derived summary indicators, and in-page navigation for the dependency and evidence data that the API supplies. The frontend test suite passed 5 tests and the production build passed; see the current Stage 04 report. Browser visual verification remains open because the local server started through the Codex command environment was unreachable from the desktop browser.
+
+Deployment is still blocked on a destination and security/release decisions: no Git remote or hosting target is configured, no license decision is recorded, and the API is unauthenticated with in-memory demo data. No public deployment should be treated as ready from the local frontend checks alone.
+
+The dashboard’s four KPI slots now match the plan. The failed-job card is labeled “Not reported” because no failed-job feed exists. Latest frontend verification on 2026-12-25: 5 tests passed; production build passed. Browser visual evidence remains unavailable due local loopback isolation.
+
 ## Actual prompt and capabilities
 
 - **User instruction:** “okay just continue our work”. In context, this authorized continuing the lifecycle into Stage 07 after the assistant asked to proceed with Ship.
 - **Capabilities used:** Git status/history and remote inspection, repository file inspection, local backend/frontend test and build commands, targeted tracked-file credential-token pattern scan, and documentation edits.
 - **Model:** GPT-6 for this Codex session. Exact reasoning-effort configuration was unavailable. No external model was called.
+
+User-provided screenshots subsequently showed the page loaded and API connected, so the earlier Codex-side timeout was not a current user-app error. They revealed typography/table/scroll layout issues addressed in a later visual pass. The screenshots are not stored in the repository; post-change visual verification remains open.
+
+## Deployment preparation — 2026-12-25
+
+Prepared [`DEPLOYMENT_PLAN.md`](DEPLOYMENT_PLAN.md) with a Vercel static frontend + Render FastAPI staging proposal, exact build/start settings, CORS requirements, a private-preview gate, and required owner decisions. No config or service was created because no host, source remote, or visibility was selected. Public deployment remains blocked until access control is approved and implemented.

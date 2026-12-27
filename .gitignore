@@ -19,6 +19,14 @@ web/dist/
 .env.*
 !.env.example
 !**/.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+credentials/
+**/credentials/
+*credentials*.json
+service-account*.json
 
 # Editor and OS files
 .vscode/

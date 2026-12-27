@@ -51,7 +51,7 @@ Then check `http://127.0.0.1:8000/api/health` and reload `http://localhost:5173/
 2. Read the deterministic overdue-file rule and timeline. Evidence IDs identify the synthetic scheduler expectation and the downstream job waiting for the file.
 3. Review the configured dependency states. They are fixture context and do not come from a live scheduler.
 4. The root cause is unknown because no transfer-system arrival or partner acknowledgement evidence is supplied.
-5. Optional AI analysis is unavailable unless `OPENAI_API_KEY` and `OPENAI_MODEL` are set in the API process environment. Only select the analysis action when you want the fixture sent for analysis. The API key must remain on the server.
+5. Optional Gemini analysis is unavailable unless `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, and `GEMINI_MODEL` are set in the API process environment or ignored `backend/.env`. Only select the analysis action when you want the synthetic fixture sent for analysis. The API key must remain on the server.
 6. The approve/reject panel records a simulated decision with a rationale. It does not execute or change a job. Its history is held in process memory and resets when the API restarts.
 
 ## API routes
@@ -93,3 +93,5 @@ See [Stage 04 test report](../04-TEST/TEST_REPORT.md) for the recorded results. 
 ## Screenshots
 
 No application screenshots are included in this repository yet. Add captures only from a real local application session with synthetic data; do not present a mockup as a working application screenshot.
+
+Optional `GEMINI_TIMEOUT_SECONDS` controls the Gemini request budget. It defaults to 60 seconds and accepts whole values from 10 to 120. A timeout or provider 503/504 leaves the deterministic incident summary available and does not create an AI report.

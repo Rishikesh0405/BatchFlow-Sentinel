@@ -14,7 +14,9 @@ Batch and data operations teams may need to piece together file expectations, sc
 
 - Deterministic overdue, duplicate, and empty-file rule checks over a curated synthetic scenario.
 - Incident list and detail API, evidence timeline, rule results, and configured downstream dependency context.
-- Optional operator-triggered OpenAI structured investigation over only the synthetic incident fixture.
+- Responsive incident desk with API-derived open incident, pipeline risk, failed-job availability, and evidence source indicators; light and dark themes persist locally.
+- Sidebar navigation to the pipeline dependency view and supplied evidence events, plus an API refetch action that does not reload the page.
+- Optional operator-triggered Gemini structured investigation over only the synthetic incident fixture.
 - Server validation that factual AI claims cite supplied evidence IDs and that no unknown evidence IDs appear.
 - Simulated approve/reject decision record with a rationale. Recording a decision does not execute or change a job.
 - Backend and frontend automated tests for current domain/API behavior and core UI interactions.
@@ -37,7 +39,7 @@ flowchart LR
     Fixture[Synthetic fixture] --> Rules[Deterministic Python rules]
     API --> Rules
     API --> Approval[In-memory approval simulation]
-    API -. optional explicit request .-> AI[OpenAI structured investigation]
+    API -. optional explicit request .-> AI[Gemini structured investigation]
     Rules --> API
     AI -. validated result .-> API
     API --> Web
@@ -47,15 +49,15 @@ The AI is not authoritative for incident detection. A schema-valid response is n
 
 ## AI investigation flow
 
-The operator can request an investigation from the incident view when the API process has `OPENAI_API_KEY` and `OPENAI_MODEL` configured. The API sends a curated synthetic evidence bundle to a single OpenAI request and validates the structured response and evidence IDs. The model receives no shell, database, or recovery tools. AI failures do not replace the deterministic incident status or remove the raw evidence.
+The operator can request an investigation from the incident view when the API process has `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, and `GEMINI_MODEL` configured. The API sends a curated synthetic evidence bundle to Google’s Gemini Interactions API, requests structured JSON, and validates the response and evidence IDs. The model receives no shell, database, or recovery tools. AI failures do not replace the deterministic incident status or remove the raw evidence.
 
-The demo uses one provider adapter. Multi-agent orchestration, Gemini, model routing, retrieval, embeddings, and tool calling are deferred because the current fixture does not require them. See [Security and AI safety plan](docs/02-PLAN/SECURITY_AND_AI_SAFETY_PLAN.md).
+The demo uses one provider adapter selected explicitly through `AI_PROVIDER`; only Gemini is currently supported. It never falls back to another provider. Multi-agent orchestration, retrieval, embeddings, and tool calling are deferred because the current fixture does not require them. See [Security and AI safety plan](docs/02-PLAN/SECURITY_AND_AI_SAFETY_PLAN.md).
 
 ## Technology
 
 - **Frontend:** React, TypeScript, Vite, Vitest, React Testing Library.
 - **Backend:** Python, FastAPI, Pydantic, Uvicorn, pytest.
-- **Optional AI:** OpenAI Python SDK, called server-side only after an operator request.
+- **Optional AI:** Google Gen AI Python SDK, called server-side only after an operator request.
 - **Not configured:** PostgreSQL, Supabase Auth, hosted infrastructure, recovery integrations, or a GitHub remote. A local GitHub Actions workflow exists; no hosted run has occurred.
 
 Dependencies are pinned in the backend lock files and `web/package-lock.json`. The implementation and trade-offs are recorded in [Technology decisions](docs/02-PLAN/TECHNOLOGY_DECISIONS.md).
@@ -93,15 +95,20 @@ If the browser reports a localhost connection error, make sure both the API and 
 
 ## Environment configuration
 
-Optional AI configuration belongs in the API server process environment:
+Optional Gemini configuration can be set in the API server process environment or in an ignored `backend/.env` file for local development. Copy `backend/.env.example` to `backend/.env`, then add your Gemini key to `GEMINI_API_KEY`:
 
 ```powershell
-$env:OPENAI_API_KEY = "your-server-side-key"
-$env:OPENAI_MODEL = "your-enabled-model"
+$env:AI_PROVIDER = "gemini"
+$env:GEMINI_API_KEY = "your-server-side-key"
+$env:GEMINI_MODEL = "gemini-3.5-flash-lite"
+$env:GEMINI_TIMEOUT_SECONDS = "60"
+$env:GEMINI_MAX_RETRIES = "2"
 python -m uvicorn batchflow_sentinel.api:app --app-dir backend --reload
 ```
 
-Replace the placeholders with values you control. Never commit a real key or put it in a `VITE_` variable or browser bundle. `backend/.env.example` lists the names without values. The API reports whether configuration is present, but it does not call the provider until the operator selects **Generate AI analysis**.
+`GEMINI_TIMEOUT_SECONDS` is optional and accepts whole seconds from 10 to 120; the default is 60. `GEMINI_MAX_RETRIES` accepts 0, 1, or 2 retries after the initial request; the default is 2, with 1-second then 2-second exponential backoff. Only timeouts, connection failures, and temporary 408/5xx responses are retried. A 429 is retried only when it clearly reports temporary rate limiting, never when it indicates quota exhaustion. Authentication and model errors are not retried. If Gemini remains unavailable, the deterministic incident summary and evidence remain available.
+
+Never commit a real key or put it in a `VITE_` variable or browser bundle. `backend/.env.example` is safe to commit; `backend/.env` is ignored by Git. Process environment variables take precedence over `.env`. The API reports the selected provider and configuration presence separately from connection status. It does not call Gemini until the operator selects **Generate Gemini analysis**. Gemini interactions are requested with storage disabled. After a failed request, the backend logs a redacted diagnostic line with provider error type, status/code, request ID, model, and key-presence boolean; the public response gives safe, categorized guidance for timeouts, network failures, credential errors, quota limits, and provider outages.
 
 ## API
 
@@ -168,7 +175,7 @@ The supported run path is local development only. No hosted environment, contain
 | 07 Ship | [Release readiness](docs/07-SHIP/RELEASE_READINESS.md); local preparation complete, publication/deployment not performed. |
 | 08 Automate | [Status](docs/08-AUTOMATE/README.md) and [automation report](docs/08-AUTOMATE/AUTOMATION_REPORT.md); workflow added, GitHub-hosted run pending a remote. |
 
-The [Codex Evidence Pack index](docs/CODEX_EVIDENCE/README.md) links to actual stage records and lists evidence that has not been captured.
+The [Codex Evidence Pack summary](CODEX_EVIDENCE/EVIDENCE_SUMMARY.md) links to eight stage records and lists evidence that has not been captured. The older [docs-level evidence index](docs/CODEX_EVIDENCE/README.md) remains available for links to lifecycle reports.
 
 ## Roadmap
 

@@ -1,5 +1,7 @@
 # Codex Evidence Pack Index
 
+The current root-level evidence pack is [`CODEX_EVIDENCE/`](../../CODEX_EVIDENCE/EVIDENCE_SUMMARY.md). Its eight stage folders and summary are the maintained index for actual prompts, outputs, metadata, decisions, and known evidence gaps. This older docs-level index is retained for compatibility with existing links and points to the historical lifecycle reports below.
+
 This index points to evidence recorded from actual project work. It does not claim screenshots, external model calls, remote GitHub activity, or deployment evidence that was not captured.
 
 | Lifecycle stage | Evidence |

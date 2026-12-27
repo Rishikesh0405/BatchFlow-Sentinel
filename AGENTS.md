@@ -10,10 +10,10 @@
 
 ## Current implementation boundary
 
-- `backend/batchflow_sentinel/` contains the deterministic domain, incident API, optional user-triggered OpenAI investigation, and in-memory approval simulation. It has no recovery executor.
+- `backend/batchflow_sentinel/` contains the deterministic domain, incident API, optional user-triggered Gemini investigation, and in-memory approval simulation. It has no recovery executor.
 - `web/` contains the React client.
 - The first scenario is the fictional missing inbound settlement file. Do not expand incident types until the current flow is reviewed.
-- The current demo is local and fixture-based. PostgreSQL and authentication are not configured. OpenAI calls require server-side environment variables and a user click; they receive only the synthetic fixture.
+- The current demo is local and fixture-based. PostgreSQL and authentication are not configured. Gemini calls require server-side environment variables and a user click; they receive only the synthetic fixture.
 
 ## Working conventions
 
