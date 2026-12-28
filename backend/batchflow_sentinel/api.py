@@ -76,6 +76,7 @@ def _provider_status_code(exc: Exception) -> int | None:
     return status_code if isinstance(status_code, int) else None
 
 
+
 def _public_provider_error(exc: Exception) -> str:
     """Return actionable provider guidance without exposing raw provider details."""
     status_code = _provider_status_code(exc)
@@ -102,9 +103,22 @@ app = FastAPI(
     version="0.1.0",
 )
 
+def require_writable_demo() -> None:
+    if os.getenv("DEMO_READ_ONLY", "false").lower() == "true":
+        raise HTTPException(
+            status_code=403,
+            detail="This public demo is currently read-only.",
+        )
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://batch-flow-sentinel.vercel.app",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
@@ -153,6 +167,7 @@ def incident_detail(incident_id: str) -> dict:
 
 @app.post("/api/incidents/{incident_id}/investigate", tags=["investigation"])
 def investigate_incident(incident_id: str) -> dict:
+    require_writable_demo()
     global _ai_connection_status
     if incident_id != INCIDENT_ID:
         raise HTTPException(status_code=404, detail="Incident not found")
@@ -188,6 +203,7 @@ def investigate_incident(incident_id: str) -> dict:
 
 @app.post("/api/incidents/{incident_id}/approval", tags=["approvals"])
 def create_approval(incident_id: str, request: ApprovalRequest) -> dict:
+    require_writable_demo()
     if incident_id != INCIDENT_ID:
         raise HTTPException(status_code=404, detail="Incident not found")
     return record_approval(incident_id, request.decision, request.rationale)
