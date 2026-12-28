@@ -99,7 +99,7 @@ function App() {
   const [apiOnline, setApiOnline] = useState(false);
   const [aiConfigured, setAiConfigured] = useState(false);
   const [aiProvider, setAiProvider] = useState("gemini");
-  const [aiConnectionStatus, setAiConnectionStatus] = useState<AIConnectionStatus>("unavailable");
+  const [, setAiConnectionStatus] = useState<AIConnectionStatus>("unavailable");
   const [aiResult, setAiResult] = useState<AIInvestigation | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -231,13 +231,31 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-area">
-        <header className="topbar">
-          <div className="breadcrumbs"><span>Operations</span><b>/</b><strong>Incident desk</strong></div>
-          <div className="top-actions"><span className={`connection ${apiOnline ? "online" : "offline"}`}><i /> {apiOnline ? "API connected" : "API unavailable"}</span><span className={`connection ai-connection ai-${aiConnectionStatus}`} title={aiConfigured ? `${aiProviderLabel} configured in the backend environment` : "Set GEMINI_API_KEY and GEMINI_MODEL in the backend environment"}><i /> {aiConnectionStatus === "unavailable" ? `${aiProviderLabel} investigation unavailable` : aiConnectionStatus === "not_checked" ? `${aiProviderLabel} configured · not checked` : aiConnectionStatus === "connected" ? `${aiProviderLabel} connected` : `${aiProviderLabel} connection failed`}</span><button className="theme-toggle" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`} aria-pressed={theme === "dark"}>{theme === "light" ? "Dark theme" : "Light theme"}</button></div>
-        </header>
+        <main className="main-area">
+          <header className="topbar">
+  <div className="breadcrumbs">
+    <span>Operations</span>
+    <b>/</b>
+    <strong>Incident desk</strong>
+  </div>
 
-        <section className="page-content">
+  <div className="top-actions">
+    <span className={`connection ${apiOnline ? "online" : "offline"}`}>
+      <i /> {apiOnline ? "API connected" : "API unavailable"}
+    </span>
+
+    <button
+      className="theme-toggle"
+      onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}
+      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+      aria-pressed={theme === "dark"}
+    >
+      {theme === "light" ? "Dark theme" : "Light theme"}
+    </button>
+  </div>
+</header>
+
+          <section className="page-content">
           <div className="page-heading">
             <div>
               <div className="eyebrow">{todayLabel} <span className="eyebrow-dot" /> DAILY OPERATIONS</div>
@@ -277,7 +295,14 @@ function App() {
 
               <div className="detail-columns">
                 <div className="detail-main-column">
-                  <div className="panel-section"><div className="panel-title"><h3>Investigation summary</h3><div className="investigation-actions"><span className="deterministic-label"><i /> DETERMINISTIC</span><button className="ai-button" disabled={!aiConfigured || aiBusy} onClick={() => void generateInvestigation()}>{aiBusy ? "Investigating…" : aiConfigured ? `✳ Generate ${aiProviderLabel} analysis` : `${aiProviderLabel} investigation unavailable`}</button></div></div>
+                  <div className="panel-section"><div className="panel-title"><h3>Investigation summary</h3><div className="investigation-actions">
+                      <span className="deterministic-label"><i /> DETERMINISTIC</span>
+                      {aiConfigured && (
+                        <button className="ai-button" disabled={aiBusy} onClick={() => void generateInvestigation()}>
+                          {aiBusy ? "Investigating…" : `✳ Generate ${aiProviderLabel} analysis`}
+                        </button>
+                      )}
+                    </div></div>
                     <p className="summary-copy">The expected <strong>{incident.expectation.file_key}</strong> from {incident.expectation.source_label} was due at {formatTime(incident.expectation.due_at)}. The evidence set includes a waiting validation job, but no matching file-arrival event.</p>
                     <div className="certainty-box"><span className="certainty-icon">?</span><div><strong>Root cause not established</strong><p>The available evidence confirms the missed expectation and waiting job. It does not show why delivery is late.</p></div></div>
                     {aiError && <div className="action-error" role="alert">{aiError}</div>}
